@@ -1238,6 +1238,16 @@ def test_full_scalar(test, device):
         assert_np_equal(na, np.full(shape, fill_value, dtype=np.float32))
 
 
+def test_full_numpy_scalar(test, device):
+    for nptype in [np.bool_, np.int8, np.uint8, np.int32, np.int64, np.float16, np.float32, np.float64]:
+        wptype = wp._src.types.np_dtype_to_warp_type[nptype]
+        for fill_value in (nptype(1), np.array(1, dtype=nptype)):
+            a = wp.full(3, fill_value, device=device)
+
+            test.assertEqual(a.dtype, wptype)
+            assert_np_equal(a.numpy(), np.full(3, 1, dtype=nptype))
+
+
 def test_full_vector(test, device):
     dim = 4
 
@@ -5228,6 +5238,7 @@ add_function_test(TestArray, "test_fill_matrix", test_fill_matrix, devices=devic
 add_function_test(TestArray, "test_fill_struct", test_fill_struct, devices=devices)
 add_function_test(TestArray, "test_fill_slices", test_fill_slices, devices=devices)
 add_function_test(TestArray, "test_full_scalar", test_full_scalar, devices=devices)
+add_function_test(TestArray, "test_full_numpy_scalar", test_full_numpy_scalar, devices=devices)
 add_function_test(TestArray, "test_full_vector", test_full_vector, devices=devices)
 add_function_test(TestArray, "test_full_matrix", test_full_matrix, devices=devices)
 add_function_test(TestArray, "test_full_struct", test_full_struct, devices=devices)

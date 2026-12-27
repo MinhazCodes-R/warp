@@ -11270,6 +11270,10 @@ def full(
             dtype = value_type
         elif warp._src.types.is_struct(value):
             dtype = value._cls
+        elif isinstance(value, (np.generic, np.ndarray)) and value.ndim == 0:
+            dtype = warp._src.types.np_dtype_to_warp_type.get(value.dtype)
+            if dtype is None:
+                raise ValueError(f"Failed to convert {value.dtype} to a Warp data type")
         elif hasattr(value, "__len__"):
             # a sequence, assume it's a vector or matrix value
             try:
